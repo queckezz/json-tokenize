@@ -108,6 +108,14 @@ test('json', (t) => {
   ])
 })
 
+test('skip whitespace without changing positions or string values', (t) => {
+  const json = ' [  "a b",\n  true ] '
+  const tokens = tokenize(json, { skipWhitespace: true })
+  t.deepEqual(tokens, tokenize(json).filter(token => token.type !== 'whitespace'))
+  t.is(tokens[1].value, 'a b')
+  t.deepEqual(tokenize('   ', { skipWhitespace: true }), [])
+})
+
 test('double-encoded json', (t) => {
   const inner = JSON.stringify({ x: 1, y: '2' })
   const outer = JSON.stringify({ type: 'blob', data: inner })
