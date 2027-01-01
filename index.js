@@ -55,10 +55,16 @@ const tokenTypes = [
   }
 ]
 
-const tokenize = (
+const tokenize = (json, options = {}, position) => {
+  if (Array.isArray(options)) return scan(json, options, position)
+  return scan(json, [], position, options.skipWhitespace)
+}
+
+const scan = (
   json,
   tokens = [],
-  position = { lineno: 1, column: 1 }
+  position = { lineno: 1, column: 1 },
+  skipWhitespace = false
 ) => {
   let char = json[0]
 
@@ -87,10 +93,11 @@ const tokenize = (
   const lines = str.match(/^\n+/g)
 
   if (lines) {
-    return tokenize(
+    return scan(
       advance(lines),
       tokens,
-      { lineno: position.lineno + lines.length, column: 1 }
+      { lineno: position.lineno + lines.length, column: 1 },
+      skipWhitespace
     )
   }
 
@@ -104,10 +111,11 @@ const tokenize = (
   }
 
   function next (token, nextPosition) {
-    return tokenize(
+    return scan(
       advance(token.raw),
-      tokens.concat([token]),
-      nextPosition || updateColumn(token.raw.length)
+      skipWhitespace && token.type === 'whitespace' ? tokens : tokens.concat([token]),
+      nextPosition || updateColumn(token.raw.length),
+      skipWhitespace
     )
   }
 

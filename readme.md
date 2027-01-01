@@ -3,7 +3,7 @@
 Splits a [`JSON`](http://jsonapi.org/) string into an annotated list of [tokens](#tokens).
 
 * Keeps track of a tokens position
-* Whitespace significant
+* Whitespace is included by default. Use `tokenize(json, { skipWhitespace: true })` to omit whitespace tokens while keeping source positions and spaces inside strings.
 * Doesn't validate the correctness of the syntax
 
 **Screenshot - formatted tokens outputted to stdout**
